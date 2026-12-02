@@ -76,7 +76,7 @@
             text-transform: uppercase;
             line-height: 1.05;
         }
-       .hero-title span {
+        .hero-title span {
             background: linear-gradient(90deg, #ef4444, #38bdf8);
             -webkit-background-clip: text;
             background-clip: text;
@@ -147,22 +147,23 @@
         }
         .btn-secondary:hover { border-color: #38bdf8; }
 
-        .audio-bar {
+        /* ВЕРХНЯЯ ПАНЕЛЬ АУДИО И ПРИЛОЖЕНИЙ */
+        .top-bar {
             position: fixed;
-            top: 18px;
+            top: 16px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 30;
             display: flex;
             align-items: center;
             gap: 10px;
-            background: rgba(10, 15, 28, 0.88);
+            background: rgba(10, 15, 28, 0.9);
             border: 1px solid rgba(56, 189, 248, 0.45);
             padding: 8px 14px;
             border-radius: 999px;
             font-size: 12px;
         }
-        .audio-btn {
+        .top-btn {
             background: #1e293b;
             color: #f8fafc;
             border: 1px solid #475569;
@@ -171,13 +172,129 @@
             cursor: pointer;
             font-weight: 700;
             font-size: 12px;
+            text-decoration: none;
         }
-        .audio-btn.active {
+        .top-btn.active {
             background: #ef4444;
             border-color: #ef4444;
             color: #fff;
         }
+        .top-btn.apps-trigger {
+            background: linear-gradient(90deg, #0284c7, #38bdf8);
+            border-color: #38bdf8;
+            color: #050814;
+        }
         #audio-file-input { display: none; }
+
+        /* КОЛОННА ДРУГИХ ИГР (КАК ПРИЛОЖЕНИЕ) */
+        #apps-column {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 330px;
+            max-width: 92vw;
+            height: 100vh;
+            background: rgba(9, 13, 24, 0.97);
+            border-left: 1px solid rgba(56, 189, 248, 0.45);
+            box-shadow: -15px 0 45px rgba(0, 0, 0, 0.85);
+            z-index: 40;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transform: translateX(0);
+            transition: transform 0.25s ease;
+        }
+        #apps-column.closed {
+            transform: translateX(100%);
+        }
+        .apps-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 12px;
+        }
+        .apps-header h2 {
+            margin: 0;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #38bdf8;
+        }
+        .close-apps-btn {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .apps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .app-tile {
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .app-tile:hover {
+            border-color: #38bdf8;
+            transform: translateX(-2px);
+        }
+        .app-tile b { display: block; font-size: 14px; color: #f8fafc; }
+        .app-tile span { font-size: 11px; color: #94a3b8; word-break: break-all; }
+        .app-launch-pill {
+            background: #ef4444;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        /* МОДАЛЬНОЕ ОКНО ЗАПУСКА ВНЕШНЕЙ ИГРЫ */
+        #game-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 6, 12, 0.94);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+        }
+        .modal-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 10px 16px;
+            border-radius: 12px 12px 0 0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        #game-frame {
+            flex: 1;
+            width: 100%;
+            border: 1px solid #334155;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            background: #000;
+        }
 
         .form-row { margin-bottom: 18px; }
         .form-row label {
@@ -326,11 +443,36 @@
 </head>
 <body>
 
-<div class="audio-bar">
-    <span id="audio-track-label">🎵 Пульс-саундтрек (Synth)</span>
-    <button id="toggle-music-btn" class="audio-btn active">Вкл</button>
-    <button id="pick-mp3-btn" class="audio-btn">Загрузить MP3</button>
+<div class="top-bar">
+    <span id="audio-track-label">🎵 Пульс-саундтрек</span>
+    <button id="toggle-music-btn" class="top-btn active">Вкл</button>
+    <button id="pick-mp3-btn" class="top-btn">MP3</button>
     <input type="file" id="audio-file-input" accept="audio/*">
+    <button id="open-apps-btn" class="top-btn apps-trigger">🎮 Другие игры (8)</button>
+</div>
+
+<!-- ВЫДВИЖНАЯ КОЛОННА ДРУГИХ ИГР (ПРИЛОЖЕНИЙ) -->
+<aside id="apps-column" class="closed">
+    <div class="apps-header">
+        <h2>Другие игры</h2>
+        <button id="close-apps-btn" class="close-apps-btn">✕</button>
+    </div>
+    <div style="font-size:12px; color:#94a3b8;">
+        Нажмите «ИГРАТЬ», чтобы открыть игру во встроенном окне или в новой вкладке.
+    </div>
+    <div id="apps-list" class="apps-list"></div>
+</aside>
+
+<!-- МОДАЛЬНОЕ ОКНО ДЛЯ ВСТРОЕННОГО ЗАПУСКА ИГРЫ -->
+<div id="game-modal" class="hidden">
+    <div class="modal-bar">
+        <b id="modal-game-title" style="color:#38bdf8;">Приложение</b>
+        <div style="display:flex; gap:10px;">
+            <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer" class="top-btn">Открыть в новой вкладке ↗</a>
+            <button id="close-modal-btn" class="top-btn active">Закрыть</button>
+        </div>
+    </div>
+    <iframe id="game-frame" src=""></iframe>
 </div>
 
 <div id="home-screen" class="screen">
@@ -454,9 +596,106 @@
 <script type="module">
     import * as THREE from 'three';
 
-    // АУДИО-СИСТЕМА: можно задать свой локальный файл (например, "./zimmer_f1.mp3") или загрузить через кнопку
+    // СПИСОК ИГР / ПРИЛОЖЕНИЙ ДЛЯ КОЛОННЫ
+    const EXTERNAL_GAMES = [
+        {
+            title: "Нұржан",
+            tag: "Night Shift Horror",
+            url: "https://nurzhanalpysbai.github.io/night-shift-horror/",
+            openMode: "modal"
+        },
+        {
+            title: "Қасымхан",
+            tag: "Chess Online",
+            url: "https://chess-online.gt.tc/",
+            openMode: "modal"
+        },
+        {
+            title: "Бибі",
+            tag: "VoxelCraft 3",
+            url: "https://umirzakansarbibi-jpg.github.io/voxelcraft-3-/",
+            openMode: "modal"
+        },
+        {
+            title: "Батырхан",
+            tag: "Web Project",
+            url: "https://dashbatyrkhan.infinityfree.me/",
+            openMode: "modal"
+        },
+        {
+            title: "Ислам",
+            tag: "Oyin",
+            url: "https://isaqaas.github.io/oyin/",
+            openMode: "modal"
+        },
+        {
+            title: "Нұрдаулет",
+            tag: "NN Project",
+            url: "https://nygymetolla.github.io/nn/",
+            openMode: "modal"
+        },
+        {
+            title: "Бердібек",
+            tag: "TechStores",
+            url: "https://techstores.infinityfree.me/",
+            openMode: "modal"
+        },
+        {
+            title: "Ернұр",
+            tag: "Overnight Camp",
+            url: "https://overnightcamp.gamer.free/",
+            openMode: "modal"
+        }
+    ];
+
+    const appsColumn = document.getElementById("apps-column");
+    const appsList = document.getElementById("apps-list");
+    const gameModal = document.getElementById("game-modal");
+    const gameFrame = document.getElementById("game-frame");
+    const modalTitle = document.getElementById("modal-game-title");
+    const modalExternalLink = document.getElementById("modal-external-link");
+
+    document.getElementById("open-apps-btn").onclick = () => {
+        appsColumn.classList.remove("closed");
+    };
+    document.getElementById("close-apps-btn").onclick = () => {
+        appsColumn.classList.add("closed");
+    };
+    document.getElementById("close-modal-btn").onclick = () => {
+        gameFrame.src = "";
+        gameModal.classList.add("hidden");
+    };
+
+    function renderExternalGames() {
+        appsList.innerHTML = "";
+        EXTERNAL_GAMES.forEach(item => {
+            const tile = document.createElement("div");
+            tile.className = "app-tile";
+            tile.innerHTML = `
+                <div>
+                    <b>${item.title}</b>
+                    <span>${item.tag}</span>
+                </div>
+                <span class="app-launch-pill">ИГРАТЬ</span>
+            `;
+            tile.onclick = () => {
+                if (item.openMode === "tab") {
+                    window.open(item.url, "_blank", "noopener,noreferrer");
+                } else {
+                    modalTitle.textContent = `${item.title} — ${item.tag}`;
+                    modalExternalLink.href = item.url;
+                    gameFrame.src = item.url;
+                    gameModal.classList.remove("hidden");
+                }
+            };
+            appsList.appendChild(tile);
+        });
+    }
+    renderExternalGames();
+
+    // АУДИО-СИСТЕМА (можно прописать локальный файл в defaultTrack, например "./f1_theme.mp3")
     const audioSystem = {
-        defaultTrack: "./f1_zimmer.mp3",
+        defaultTrack: "",
         enabled: true,
         customAudio: new Audio(),
         hasCustomFile: false,
@@ -470,6 +709,12 @@
     const pickMp3Btn = document.getElementById("pick-mp3-btn");
     const audioFileInput = document.getElementById("audio-file-input");
     const audioTrackLabel = document.getElementById("audio-track-label");
+
+    if (audioSystem.defaultTrack) {
+        audioSystem.customAudio.src = audioSystem.defaultTrack;
+        audioSystem.hasCustomFile = true;
+        audioTrackLabel.textContent = `🎵 ${audioSystem.defaultTrack.replace("./", "")}`;
+    }
 
     function startSynthPulse() {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -541,7 +786,7 @@
         const url = URL.createObjectURL(file);
         audioSystem.customAudio.src = url;
         audioSystem.hasCustomFile = true;
-        audioTrackLabel.textContent = `🎵 ${file.name.slice(0, 22)}`;
+        audioTrackLabel.textContent = `🎵 ${file.name.slice(0, 20)}`;
         audioSystem.enabled = true;
         applyMusicState();
     };
@@ -1072,7 +1317,6 @@
             race.x += steerDir * steerSpeed * dt;
             race.x = Math.max(-7.8, Math.min(7.8, race.x));
 
-            // Дорога остаётся на оси X=0 для игрока, а болид смещается относительно дороги с учётом кривизны
             const roadCenterShift = (getTrackCurveAt(race.z + 20) - getTrackCurveAt(race.z)) * race.gp.turnStrength;
             playerCar.position.x = race.x - roadCenterShift * 0.45;
             playerCar.rotation.y = THREE.MathUtils.lerp(playerCar.rotation.y, -steerDir * 0.16, 10 * dt);
